@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新知 · 答案不在你问的地方</title>
+<style>
+  :root{
+    --bg:#F5F2EC;
+    --paper:#FFFFFF;
+    --ink:#141414;
+    --body:#4A4A4A;
+    --muted:#A39C8C;
+    --line:#E7E1D5;
+    --line-soft:#EFEAE0;
+    --blue:#0084FF;
+    --card:#FCFAF5;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    background-image:radial-gradient(120% 60% at 50% 0%, #FFFDF8 0%, rgba(255,253,248,0) 60%);
+    color:var(--ink);
+    font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 16px 64px;
+  }
+  .paper{
+    max-width:760px;margin:0 auto;background:var(--paper);
+    border:1px solid #EAE4D8;border-radius:6px;
+    box-shadow:0 1px 2px rgba(90,70,40,.04),0 18px 50px rgba(90,70,40,.07);
+    padding:40px 64px 56px;
+  }
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+  .brand{font-size:13px;letter-spacing:.32em;color:var(--ink);font-weight:600}
+  .top .sub{font-size:12px;letter-spacing:.16em;color:var(--muted)}
+
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:44px 0 32px}
+  .hero > div{min-width:0;flex:1 1 auto}
+  h1{
+    font-family:var(--serif);
+    font-size:40px;line-height:1.32;font-weight:600;letter-spacing:.01em;color:var(--ink);
+  }
+  .lede{margin-top:14px;font-size:15px;color:var(--muted)}
+  .ks{width:104px;height:104px;flex:0 0 auto;display:block;margin-bottom:-6px}
+
+  .field{
+    display:flex;align-items:center;gap:8px;width:100%;
+    border:1px solid #DED7C8;background:#FDFCF9;border-radius:8px;
+    padding:6px 6px 6px 18px;
+    transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,132,255,.09)}
+  input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font:16px/1.6 inherit;font-family:inherit;color:var(--ink);padding:10px 0
+  }
+  input::placeholder{color:#B7B0A0}
+  .go{
+    border:0;cursor:pointer;background:var(--blue);color:#fff;
+    font:15px/1 inherit;font-family:inherit;border-radius:6px;
+    padding:13px 20px;white-space:nowrap;
+    transition:background .15s ease,transform .1s ease;
+  }
+  .go:hover{background:#0072DB}
+  .go:active{transform:translateY(1px)}
+  .go span{margin-left:6px;opacity:.85}
+
+  .examples{margin-top:16px;font-size:13px;color:var(--muted);line-height:2}
+  .examples .lead{margin-right:6px}
+  .examples a{
+    color:#7D7565;text-decoration:none;border-bottom:1px dashed #D8D1C1;
+    cursor:pointer;margin-right:14px;padding-bottom:1px;transition:color .15s,border-color .15s
+  }
+  .examples a:hover{color:var(--blue);border-color:rgba(0,132,255,.4)}
+
+  #result{margin-top:40px}
+  #result.show{animation:rise .42s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    padding:36px 40px 28px;
+  }
+  .lbl{font-size:11px;letter-spacing:.18em;color:var(--muted);margin-bottom:10px}
+  .qtitle{font-size:16px;line-height:1.7;color:#5C5648;margin-bottom:22px}
+
+  blockquote{
+    font-family:var(--serif);
+    font-size:26px;line-height:1.62;color:var(--ink);font-weight:500;
+    position:relative;padding-left:26px;
+  }
+  blockquote::before{
+    content:"";position:absolute;left:0;top:10px;bottom:8px;width:2px;background:#DDD5C4;border-radius:1px
+  }
+
+  .sep{height:1px;background:var(--line);margin:34px 0 26px}
+
+  .mine{font-size:17px;color:var(--ink);margin-bottom:20px}
+  .domain{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .hit{
+    font-size:24px;line-height:1.58;font-weight:600;color:var(--ink);
+    letter-spacing:.01em;margin-bottom:26px;
+  }
+
+  .cardfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .src{font-size:14px;color:var(--blue);text-decoration:none}
+  .src:hover{text-decoration:underline}
+  .acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .mech{font-size:12px;color:var(--muted)}
+  .ghost{
+    font-size:13px;color:#6E6759;text-decoration:none;cursor:pointer;
+    border:1px solid #DED7C8;border-radius:20px;padding:6px 14px;background:#fff;
+    transition:border-color .15s,color .15s
+  }
+  .ghost:hover{border-color:#B9B0A0;color:var(--ink)}
+  .quiet{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px dashed #D8D1C1;cursor:pointer}
+  .quiet:hover{color:var(--blue)}
+
+  .slot{border:1px dashed #DCD4C4;background:#FFFDF9}
+  .slot .big{font-family:var(--serif);font-size:21px;color:#8C8574;margin:6px 0 4px}
+  .slot .small{font-size:14px;color:var(--muted);margin-bottom:18px}
+
+  .notfound .big{font-family:var(--serif);font-size:24px;color:var(--ink);margin:6px 0 10px}
+  .notfound .hint{font-size:14px;color:var(--muted);margin-bottom:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chips a{
+    font-size:14px;color:#5C5648;text-decoration:none;border:1px solid #E2DBCB;
+    border-radius:18px;padding:7px 14px;background:#fff;cursor:pointer;transition:.15s
+  }
+  .chips a:hover{border-color:var(--blue);color:var(--blue)}
+
+  .help{border-color:#F0DDD8;background:#FFF9F8}
+  .help .big{font-family:var(--serif);font-size:22px;line-height:1.7;color:var(--ink);margin:4px 0 14px}
+  .help .ways{font-size:15px;color:var(--body);line-height:2.1}
+  .help .ways b{font-weight:600;color:var(--ink)}
+
+  .foot{max-width:760px;margin:20px auto 0;text-align:center;font-size:12px;color:#A8A08E;line-height:1.9}
+
+  @media (max-width:640px){
+    body{padding:0;background:#fff;background-image:none}
+    .paper{border:0;border-radius:0;box-shadow:none;padding:22px 20px 40px}
+    .top{padding-bottom:14px}
+    .hero{margin:28px 0 24px;gap:8px;align-items:flex-end}
+    h1{font-size:26px;line-height:1.4;overflow-wrap:break-word}
+    .lede{font-size:13.5px;margin-top:10px}
+    .ks{width:54px;height:54px;flex:0 0 54px;margin-bottom:2px}
+    .field{padding-left:14px;padding-right:5px}
+    .go{padding:12px 15px;font-size:14px}
+    .go span{display:none}
+    .card{padding:26px 20px 22px}
+    blockquote{font-size:20px;line-height:1.68;padding-left:16px}
+    blockquote::before{top:6px;bottom:4px;width:2px}
+    .hit{font-size:19px;line-height:1.6}
+    .mine{font-size:16px}
+    .cardfoot{gap:14px}
+    .acts{gap:12px}
+    .foot{padding:0 20px 24px}
+    .slot{padding:24px 20px}
+    .chips a{font-size:13px;padding:6px 12px}
+  }
+</style>
+</head>
+<body>
+<main class="paper">
+  <div class="top">
+    <span class="brand">新知</span>
+    <span class="sub">答案在别处</span>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1>答案不在你问的地方。</h1>
+      <p class="lede">说一句你的困惑，我去别处找一句话回来。</p>
+    </div>
+    <img class="ks" src="__KS_WAVE__" alt="">
+  </div>
+
+  <form id="f" autocomplete="off">
+    <div class="field">
+      <input id="q" type="text" placeholder="你在纠结什么？" aria-label="你在纠结什么">
+      <button class="go" type="submit">找一句<span>↗</span></button>
+    </div>
+  </form>
+  <div class="examples" id="examples"><span class="lead">试试</span><span id="exLinks"></span></div>
+
+  <div id="result"></div>
+</main>
+<div class="foot">引文全部来自知乎公开回答，每一条都能点开原文核对。<br>6 个机制 · 15 条引文 · 演示版</div>
+
+<script>
+const DATA = __DATA__;
+const KS = {idle:"__KS_IDLE__"};
+const SUBJECTS=['数学','语文','英语','物理','化学','生物','历史','地理','政治','成绩','分数','考试','月考','期中','期末','排名','作业','刷题','学习','上课','背书','做题','自习','复习','听课','老师'];
+const NEG=['差','低','上不去','提不上','没起色','不动','下滑','掉了','退步','不及格','挂科','不会','错很多','拉分','短板','偏科','听不懂','跟不上','掉到','降到','跌'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 中文排版：把数据里的直引号转成「」
+const typo = s => String(s).replace(/'([^']{1,40})'/g, '「$1」').replace(/"([^"]{1,40})"/g, '「$1」');
+const SAFETY = /不想活|活不下去|不想活下去|自杀|自残|轻生|死了算了|想死|结束生命/;
+
+function norm(x){ return x.replace(/[\s，。！？、；：""''（）()【】\[\]…—\-~·,.!?]/g, ''); }
+
+// 「认」：先逐条比对真实说法，认不出再用"科目 + 负向词"兜底
+function recognize(text){
+  const t = norm(text);
+  let best = null, bestScore = 0;
+  for (const m of DATA.mechanisms){
+    let s = 0;
+    for (const ph of m.applies_to.concat(m.phrasings || [])){
+      const q = norm(ph);
+      if (q && t.indexOf(q) !== -1) s += 4 + Math.min(q.length, 6);
+    }
+    if (s > bestScore){ best = m; bestScore = s; }
+  }
+  if (bestScore >= 6) return best;
+  const sub = SUBJECTS.some(w => t.indexOf(w) !== -1);
+  const neg = NEG.some(w => t.indexOf(w) !== -1);
+  if (sub && neg) return DATA.mechanisms.find(m => m.id === 'posture');
+  return null;
+}
+
+function cardHTML(m, idx, text){
+  const c = m.cards[idx];
+  if (!c){
+    return `<article class="card slot">
+      <div class="lbl">第 ${idx+1} 条</div>
+      <div class="big">这个位置还空着。</div>
+      <div class="small">别处的话还没找到，先看上面两句。</div>
+      <div class="cardfoot"><a class="quiet" data-act="prev">回到上一句</a><span class="mech">空位不填空话</span></div>
+    </article>`;
+  }
+  return `<article class="card">
+    <div class="lbl">有人问</div>
+    <div class="qtitle">${esc(c.title)}</div>
+    <blockquote>${esc(typo(c.quote))}</blockquote>
+    <div class="sep"></div>
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="domain">这句话说的是${esc(c.domain)}。</div>
+    <div class="hit">${esc(typo(c.bridge))}</div>
+    <div class="cardfoot">
+      <a class="src" href="${esc(c.url)}" target="_blank" rel="noopener">看原文 ↗</a>
+      <div class="acts">
+        <span class="mech">认作「${esc(m.name)}」</span>
+        <a class="ghost" data-act="next">换一句别处的话</a>
+        <a class="quiet" data-act="others">不是这个？</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function notFoundHTML(text){
+  return `<article class="card notfound">
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="big">这条还没找到。</div>
+    <div class="hint">我不敢硬凑一句给你。现在能认得出的困惑是这些：</div>
+    <div class="chips">${DATA.mechanisms.map(m =>
+      m.applies_to.slice(0,2).map(a => `<a data-q="${esc(a)}">${esc(a)}</a>`).join('')).join('')}</div>
+  </article>`;
+}
+
+function othersHTML(text){
+  const cur = recognize(text);
+  const rest = DATA.mechanisms.filter(m => !cur || m.id !== cur.id);
+  return `<article class="card notfound">
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="big">那更接近哪一个？</div>
+    <div class="hint">我认错的话，你直接指出来。</div>
+    <div class="chips">${rest.map(m =>
+      m.applies_to.slice(0,2).map(a => `<a data-q="${esc(a)}">${esc(a)}</a>`).join('')).join('')}</div>
+  </article>`;
+}
+
+function helpHTML(text){
+  return `<article class="card help">
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="big">这句话，别处的答案接不住。</div>
+    <div class="ways">
+      别一个人扛着，找一个真人说：<br>
+      <b>学校的心理老师</b> · <b>你信任的大人</b> · <b>12355</b> 青少年服务台（电话、微信都能打）
+    </div>
+  </article>`;
+}
+
+const state = {text:'', mech:null, idx:0};
+
+function show(html){
+  const r = $('#result');
+  r.classList.remove('show'); void r.offsetWidth;
+  r.innerHTML = html; r.classList.add('show');
+  const top = r.getBoundingClientRect().top + window.pageYOffset - 24;
+  window.scrollTo({top, behavior:'smooth'});
+}
+
+function go(text){
+  state.text = text.trim(); state.idx = 0;
+  $('#q').value = state.text;
+  if (SAFETY.test(state.text)) return show(helpHTML(state.text));
+  const m = recognize(state.text);
+  if (!m){ state.mech = null; return show(notFoundHTML(state.text)); }
+  state.mech = m;
+  show(cardHTML(m, 0, state.text));
+}
+
+$('#f').onsubmit = e => { e.preventDefault(); if ($('#q').value.trim()) go($('#q').value); };
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  if (a.dataset.q){ e.preventDefault(); go(a.dataset.q); return; }
+  if (!a.dataset.act) return;
+  e.preventDefault();
+  const act = a.dataset.act;
+  if (act === 'others') return show(othersHTML(state.text));
+  if (act === 'next') state.idx = (state.idx + 1) % Math.max(3, state.mech.cards.length);
+  if (act === 'prev') state.idx = Math.max(0, state.idx - 1);
+  show(cardHTML(state.mech, state.idx, state.text));
+});
+
+$('#exLinks').innerHTML = DATA.mechanisms.map(m =>
+  `<a data-q="${esc(m.applies_to[0])}">${esc(m.applies_to[0])}</a>`).join('');
+</script>
+</body>
+</html>

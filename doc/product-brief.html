@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 18mm 18mm;
+    @bottom-center {
+      content: counter(page) " / " counter(pages);
+      font-family: "Noto Sans CJK SC";
+      font-size: 8.5pt;
+      color: #A39C8C;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Noto Serif CJK SC", serif;
+    font-size: 10.2pt;
+    line-height: 1.75;
+    color: #1A1A1A;
+    margin: 0;
+  }
+  h1 {
+    font-size: 24pt; line-height: 1.3; margin: 0 0 6pt; letter-spacing: .01em;
+  }
+  .sub { font-family: "Noto Sans CJK SC"; font-size: 11pt; color: #6E6759; margin: 0 0 18pt; }
+  h2 {
+    font-family: "Noto Sans CJK SC"; font-size: 12.5pt; font-weight: 700;
+    margin: 20pt 0 8pt; padding-bottom: 4pt; border-bottom: 1px solid #E7E1D5;
+  }
+  h3 { font-family: "Noto Sans CJK SC"; font-size: 10.5pt; font-weight: 700; margin: 13pt 0 4pt; }
+  p { margin: 0 0 8pt; text-align: justify; }
+  .lead { font-size: 11pt; color: #33302A; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-family: "Noto Sans CJK SC"; font-size: 9pt; }
+  th, td { border-bottom: 1px solid #E7E1D5; padding: 5pt 6pt; text-align: left; vertical-align: top; }
+  th { color: #6E6759; font-weight: 600; border-bottom: 1px solid #C9C1AF; }
+  td.k { white-space: nowrap; color: #6E6759; width: 22%; }
+  .meta { font-family: "Noto Sans CJK SC"; font-size: 9pt; color: #6E6759; margin: 0 0 4pt; }
+  .quote {
+    font-family: "Noto Serif CJK SC"; font-size: 12pt; line-height: 1.7;
+    border-left: 2px solid #DDD5C4; padding: 2pt 0 2pt 10pt; margin: 9pt 0 10pt; color: #141414;
+  }
+  .note { font-family: "Noto Sans CJK SC"; font-size: 8.8pt; color: #6E6759; }
+  ul { margin: 4pt 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  .card-demo {
+    border: 1px solid #E7E1D5; background: #FCFAF5; padding: 10pt 12pt; margin: 8pt 0 10pt;
+    font-size: 9.6pt;
+  }
+  .card-demo .lbl { font-family: "Noto Sans CJK SC"; font-size: 7.6pt; color: #A39C8C; letter-spacing: .12em; }
+  .card-demo .q { font-family: "Noto Serif CJK SC"; font-size: 11pt; margin: 3pt 0 6pt; }
+  .card-demo .b { font-family: "Noto Sans CJK SC"; font-weight: 700; font-size: 10.5pt; margin-top: 6pt; }
+  .card-demo hr { border: 0; border-top: 1px solid #E7E1D5; margin: 7pt 0; }
+  .tag { font-family: "Noto Sans CJK SC"; font-size: 8pt; color: #6E6759; border: 1px solid #DDD5C4; padding: 1pt 5pt; }
+  .footnote { font-family: "Noto Sans CJK SC"; font-size: 8.6pt; color: #6E6759; border-top: 1px solid #E7E1D5; padding-top: 6pt; margin-top: 14pt; }
+  .kicker { font-family: "Noto Sans CJK SC"; font-size: 8.5pt; letter-spacing: .2em; color: #A39C8C; }
+</style>
+</head>
+<body>
+
+<p class="kicker">2026 知乎黑客松 · AI × 知识与探索</p>
+<h1>新知</h1>
+<p class="sub">答案不在你问的地方。</p>
+
+<table>
+  <tr><td class="k">作品形态</td><td>纯网页（单文件 HTML），公网可访问，无需登录</td></tr>
+  <tr><td class="k">体验链接</td><td>https://a65a6e1a0da435db6.app.workbuddy.host/?sharecode=HZ2JDOSK5W</td></tr>
+  <tr><td class="k">参赛赛道</td><td>AI × 知识与探索</td></tr>
+  <tr><td class="k">参赛形式</td><td>单人</td></tr>
+  <tr><td class="k">参赛者</td><td>【姓名】 · 【学校 / 年级】</td></tr>
+</table>
+
+<h2>一、要解决的问题：答案明明存在，但不在你搜的地方</h2>
+
+<p>这个作品来自一件很小的事。我在知乎待了半年，收藏了 20 篇回答——讲农村教育、讲李斯、讲为什么外面的饭菜好吃、讲人类为什么四万年前就会远航却没有留下文明记录。</p>
+
+<p>后来我发现一件事：<strong>这 20 篇里，没有一篇是我搜"怎么学习"搜来的。</strong></p>
+
+<p>而我真正困惑的时候，搜的是"数学怎么提分""选科怎么选"。搜出来的东西，要么是方法清单，要么是机构号，要么是"多刷题、多总结"这类正确的废话。真正让我有触动的那几句话，全部来自我完全没有目的、随手点开的地方。</p>
+
+<p>这不是我一个人的问题。对一个十五六岁的人来说，他的困惑往往不是"缺一个方法"，而是"我根本不知道该往哪个方向想"。搜索只能回答你问出口的那个问题，<strong>但让人想通的，常常是一句答非所问的话。</strong></p>
+
+<p>而知乎恰好是整个中文互联网里，这种"答非所问"密度最高的地方——十二年的问答库，积累了大量本意不在教学、却比教学更透彻的回答。它们现在沉在库里，等一个正确的问题来命中。这个作品想做的，是反过来：<strong>不让一个十五岁的人去猜对问题，而是把那些话主动递到他面前。</strong></p>
+
+<h2>二、产品是什么：一张卡，三个动作，一个不做</h2>
+
+<p>一个输入框，一句困惑，回来一张卡。卡上只有四段：</p>
+
+<div class="card-demo">
+  <div class="lbl">有人问</div>
+  <div class="q">为什么外面的饭菜都很好吃？</div>
+  <div class="q" style="border-left:2px solid #DDD5C4;padding-left:8pt;font-size:11.5pt;">「豉油皇罗氏虾在酒店连硬菜都算不上，换在家庭厨房，已经相当于三道菜的步骤。」</div>
+  <hr>
+  <div class="lbl">你在问</div>
+  <div class="q" style="font-family:'Noto Sans CJK SC';font-size:9.8pt;">为什么学霸看起来那么轻松</div>
+  <div style="font-family:'Noto Sans CJK SC';font-size:8.8pt;color:#A39C8C;">这句话说的是烹饪。</div>
+  <div class="b">但你现在，正看着一道「连硬菜都算不上」的菜，没看见那三道菜的步骤。</div>
+</div>
+
+<table>
+  <tr><th>段落</th><th>作用</th><th>谁给的</th></tr>
+  <tr><td>别处的问题 + 引文</td><td>制造"意外"：这跟我有什么关系？</td><td>真实知乎回答，附原文链接</td></tr>
+  <tr><td>你在问</td><td>把镜头拉回用户自己</td><td>用户的输入</td></tr>
+  <tr><td>这句话说的是烹饪</td><td>承认它答非所问，不装懂</td><td>产品（标注事实）</td></tr>
+  <tr><td>但你现在，…</td><td>把两件事接上，只描述"你正在做什么"</td><td>产品，且必须复用引文里的具体词</td></tr>
+</table>
+
+<p><strong>三个动作：给别处 · 给接上 · 不给转折。</strong>中间那一跳——"哦，原来是在说我"——留给用户自己完成。产品不写"他终于明白"，不写"你应该"。这不是风格选择，是产品判断：<strong>线一旦由产品画出来，用户就只是看懂了，没有想通。</strong></p>
+
+<p><strong>一个不做：不替用户挑内容。</strong>卡上不出现"推荐""优质""适合你"，也不过滤付费内容或机构号，只标中性事实（这句话说的是哪个领域、原文在哪）。判断权交还给读者。</p>
+
+<h3>认不出的时候，它会说"没找到"</h3>
+<p>如果一句话对不上任何机制，页面不会硬凑一张卡，只回一句"这条还没找到"，并列出它目前认得的困惑。一个敢说"没有"的产品，才配说"答案在别处"。这也是这个作品最容易被做假的地方，我们选择不做假。</p>
+
+<h2>三、使用步骤与运行环境</h2>
+<ul>
+  <li><strong>第一步</strong>：打开链接，直接看到一个输入框，没有登录、没有引导页。</li>
+  <li><strong>第二步</strong>：输入一句自己的困惑（也可以点首页示例）。</li>
+  <li><strong>第三步</strong>：得到一张卡，读引文，读"但你现在"。</li>
+  <li><strong>第四步</strong>：点"换一句别处的话"，同一困惑换一个领域（烹饪 → 健康 → 社会学），看哪一句更接得上。</li>
+  <li><strong>第五步</strong>：点"看原文"，回到知乎原回答核对。</li>
+</ul>
+<p class="note">运行环境：任意现代浏览器（iOS Safari / Chrome / 微信内置浏览器）。页面为单文件，含内嵌图片，无外部依赖，弱网也能完整打开；手机与桌面均已适配。</p>
+
+<h2>四、技术实现</h2>
+
+<h3>1. 结构</h3>
+<p>前端是一个自包含的 HTML 文件（约 330 KB，含内嵌图片），不依赖任何框架、CDN 或后端接口。数据（机制与卡片）以 JSON 形式内联，页面运行时按用户输入匹配。构建脚本把数据注入模板，重新生成成品；内容更新不需要改代码。</p>
+
+<h3>2. "认"：怎么从一句话里认出机制</h3>
+<p>系统内有 6 个机制，每个机制带一批<strong>真实说法</strong>（共 166 条，如"排名掉了""不敢休息""上课能听懂做题就不会"）。匹配采用两级策略：</p>
+<ul>
+  <li><strong>逐条比对</strong>：输入包含某条说法即命中，按词长加权（长词更具体，权重更高）；</li>
+  <li><strong>兜底规则</strong>：若没有直接命中，但输入同时出现"科目词"（数学/成绩/排名…）与"负向词"（上不去/退步/不会…），归入"方法/姿势"机制。</li>
+  <li><strong>阈值</strong>：两级都不成立，返回"没找到"，不猜。</li>
+</ul>
+<p>这套规则是公开的、可核对的：用户能看到"认作「结果是好几根长矛」"，认错了可以点"不是这个？"直接改判。用 20 条模拟真实提问测试，命中 15 条，其余 5 条（如"我对选科很迷茫""我和爸妈关系不好"）属于库里确实没有对应卡片，如实拒绝。</p>
+
+<h3>3. "接"：为什么每句承接都能被核对</h3>
+<p>承接句有一条硬规则：<strong>必须复用引文里的具体词，且不得出现"应该/建议/就像/说明"这类替用户下结论的词。</strong>我们写了一个质检脚本自动检查三件事——是否含禁用词、是否复用了原文词、被复用的词是否真的出现在引文里。人工写完 15 张卡自觉没问题，脚本一次查出 8 处不合格（承接句用了一个词，但引文截取时没包含它，读者无法逐词核对），全部返工。这类错误人眼几乎发现不了，而它正是"能被核对"与"鸡汤"的分界。</p>
+
+<h3>4. 数据来源</h3>
+<ul>
+  <li>主体：作者本人知乎收藏夹（20 篇），通过 zhihu-cli 读取，逐篇提取"离开上下文仍成立"的句子；</li>
+  <li>补充：通过知乎搜索按机制反查跨领域样本；</li>
+  <li>当前规模：6 个机制、15 张卡、7 个领域（烹饪 / 历史 / 社会学 / 工程 / 健康 / 认知 / 社会），其中 3 个机制已凑齐 3 个不同领域；</li>
+  <li>每张卡保留原文链接，评委可逐条点开核对；不适龄内容（恋爱、擦边叙事）在入库阶段即排除。</li>
+</ul>
+
+<h3>5. 关于 AI 的边界（如实说明）</h3>
+<p>本版 Demo 的"认"由规则完成，"接"由人工撰写并经脚本校验，卡片内容是固定的、可核对的样本——这样做是为了保证演示时每一条引文都真实、每一句承接都能对上原文。<strong>产品化的版本中，"认"与"写承接"交给大模型，"能不能被核对"交给同一套质检脚本约束</strong>：模型可以生成，但不满足"复用原文词 + 无建议词"的输出直接被拒绝重写。这条链路是我们认为这类产品应有的形态——不是让模型自由发挥，而是用可验证的规则把它的手捆住。</p>
+
+<h2>五、使用的知乎开放能力</h2>
+<table>
+  <tr><th>能力</th><th>在作品中的作用</th></tr>
+  <tr><td>本人收藏夹（me favorites）</td><td>作品的数据心脏。收藏是一个人"真的被触动过"的证据，无法伪造；20 篇收藏构成了最初的跨领域语料。</td></tr>
+  <tr><td>关注列表（me followees）</td><td>用于判断账号的内容偏好，辅助筛选语料领域。</td></tr>
+  <tr><td>知乎搜索（search zhihu）</td><td>按机制反查，补充收藏夹里缺失的领域样本；每条结果保留标题、作者、原文链接。</td></tr>
+  <tr><td>内容正文</td><td>引文取自回答正文，逐字摘录，不做改写。</td></tr>
+</table>
+<p class="note">未接入 OAuth：作品无需登录即可完整使用，降低体验门槛；Access Secret 仅在离线取数阶段使用，成品页面不含任何密钥，源码、前端响应与截图中均无凭证。</p>
+
+<h2>六、与知乎社区生态的契合</h2>
+<ul>
+  <li><strong>让老内容被重新读到。</strong>知乎最有价值的资产是十几年来那些"答非所问"的长回答，它们的问题页可能早已没有流量。新知不生产内容，只做再发现——一条 2019 年的烹饪回答，可以回答 2026 年一个高中生的困惑。</li>
+  <li><strong>不替代搜索，做搜索之前的那一步。</strong>用户仍然会回到知乎站内、点开原文、继续读。产品只负责把他送到那句话面前。</li>
+  <li><strong>对低龄用户友好。</strong>不制造同温层（跨领域而非同领域推荐）、不评判内容优劣、不推送付费内容，遇到自伤等危机表达时不给"别处的话"，直接给真人求助渠道。</li>
+</ul>
+
+<h2>七、实际价值</h2>
+<p>对一个高中生：把"我不知道该搜什么"变成"有人递给我一句话"，降低的是使用门槛，不是知识难度。<br>
+对平台：这是一个内容再发现的入口，把长尾回答重新接回新的读者，且每一次点击都回流到站内原文。<br>
+对参赛作品本身：它提供了一个可被检验的判断——<strong>好的跨域连接必须落在具体句子上</strong>。落在主题上（"这篇也在讲教育"）就是鸡汤，落在句子上（"土要先松"）才能被核对。我们把这条判断写进了数据规范和校验脚本里。</p>
+
+<h2>八、已知边界与下一步</h2>
+<ul>
+  <li>机制数量目前 6 个，目标是 8–12 个；3 个机制还差一条不同领域的卡，页面上以"这个位置还空着"如实标注，不填空话。</li>
+  <li>识别基于规则，覆盖面有限；下一步接大模型做语义识别，同时保留"没找到"的拒答能力。</li>
+  <li>语料目前集中在作者个人收藏，存在口味偏差；下一步通过搜索按机制扩样，并引入多人收藏做交叉验证。</li>
+  <li>部分引文取自知乎 API 返回的正文节选，上线前需逐条回到原文核对全文语境（当前已完成 6 篇全文核对）。</li>
+</ul>
+
+<p class="footnote">数据与素材说明：引文版权归原作者所有，页面均保留原文链接；刘看山形象仅用于本次比赛期间，不作商业用途。作品不含任何用户隐私数据，收藏内容仅在离线取数阶段读取，不落库、不上传。</p>
+
+</body>
+</html>
