@@ -132,6 +132,11 @@
     border-radius:18px;padding:7px 14px;background:#fff;cursor:pointer;transition:.15s
   }
   .chips a:hover{border-color:var(--blue);color:var(--blue)}
+  .chips.pick{display:block}
+  .chips.pick a{display:block;margin:8px 0;padding:10px 14px;border-radius:12px;text-align:left}
+  .chips.pick a b{display:block;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .chips.pick a span{display:block;font-size:12.5px;color:#A39C8C;margin-top:3px}
+  .chips.pick a:hover b{color:var(--blue)}
 
   .help{border-color:#F0DDD8;background:#FFF9F8}
   .help .big{font-family:var(--serif);font-size:22px;line-height:1.7;color:var(--ink);margin:4px 0 14px}
@@ -189,11 +194,12 @@
 
   <div id="result"></div>
 </main>
-<div class="foot">引文全部来自知乎公开回答，每一条都能点开原文核对。<br>6 个机制 · 15 条引文 · 演示版</div>
+<div class="foot">引文全部来自知乎公开回答，每一条都能点开原文核对。<br><span id="footstat"></span></div>
 
 <script>
 const DATA = __DATA__;
 const KS = {idle:"__KS_IDLE__"};
+const CONF = __CONF__;
 const SUBJECTS=['数学','语文','英语','物理','化学','生物','历史','地理','政治','成绩','分数','考试','月考','期中','期末','排名','作业','刷题','学习','上课','背书','做题','自习','复习','听课','老师'];
 const NEG=['差','低','上不去','提不上','没起色','不动','下滑','掉了','退步','不及格','挂科','不会','错很多','拉分','短板','偏科','听不懂','跟不上','掉到','降到','跌'];
 
@@ -202,12 +208,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 // 中文排版：把数据里的直引号转成「」
 const typo = s => String(s).replace(/'([^']{1,40})'/g, '「$1」').replace(/"([^"]{1,40})"/g, '「$1」');
 const SAFETY = /不想活|活不下去|不想活下去|自杀|自残|轻生|死了算了|想死|结束生命/;
+// 明确在库外的方向：不猜、不硬凑，直接说没有
+const OUT_OF_SCOPE = /退学|休学|辍学|转学|住校|留学|出国|长高|整容|减肥|恋爱|分手|暗恋|表白|班主任|同桌|爸妈吵架|离婚|养狗|养猫|有什么用|干嘛要学|为什么要学|学习的意义|适合什么|适合我/;
 
 function norm(x){ return x.replace(/[\s，。！？、；：""''（）()【】\[\]…—\-~·,.!?]/g, ''); }
 
-// 「认」：先逐条比对真实说法，认不出再用"科目 + 负向词"兜底
-function recognize(text){
+// 「认」分三档：确定 → 猜（要问一句）→ 认不出
+// 1) 逐条比对真实说法；2) 科目 + 负向词兜底；3) 与 315 条困惑样本算相似度
+function analyze(text){
   const t = norm(text);
+  if (OUT_OF_SCOPE.test(text)) return {m: null, how: 'none'};
   let best = null, bestScore = 0;
   for (const m of DATA.mechanisms){
     let s = 0;
@@ -217,12 +227,96 @@ function recognize(text){
     }
     if (s > bestScore){ best = m; bestScore = s; }
   }
-  if (bestScore >= 6) return best;
+  if (bestScore >= 6) return {m: best, how: 'rule'};
   const sub = SUBJECTS.some(w => t.indexOf(w) !== -1);
   const neg = NEG.some(w => t.indexOf(w) !== -1);
-  if (sub && neg) return DATA.mechanisms.find(m => m.id === 'posture');
-  return null;
+  if (sub && neg) return {m: DATA.mechanisms.find(m => m.id === 'posture'), how: 'rule'};
+  const f = fuzzyScores(text);
+  if (f.length){
+    const m = DATA.mechanisms.find(x => x.id === f[0].m);
+    if (f[0].s2 >= HIT_2 || f[0].s1 >= HIT_1) return {m, how: 'fuzzy', s: f[0].s};
+    if (f[0].s >= FUZZY_MAYBE) return {m, how: 'guess', s: f[0].s};
+  }
+  return {m: null, how: 'none'};
 }
+function recognize(text){ return analyze(text).m; }
+
+function guessHTML(m, text){
+  return `<article class="card notfound">
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="big">我猜你想问的是「${esc(m.name)}」。</div>
+    <div class="hint">这一条我没把握，所以不直接给你扣帽子。你说对，我就往这个方向找。</div>
+    <div class="cardfoot">
+      <a class="ghost" data-act="accept">对，就是这个</a>
+      <a class="quiet" data-act="others">不对，换一个</a>
+    </div>
+  </article>`;
+}
+
+// 没认出来时，按相似度给三个最近的方向；全都很远就给前三个机制
+function nearMechanisms(text, n){
+  const f = fuzzyScores(text);
+  const out = f.slice(0, n).map(o => DATA.mechanisms.find(m => m.id === o.m)).filter(Boolean);
+  // 相似度都不高时补齐，避免只给一个选项
+  if (!f.length || f[0].s < FUZZY_MAYBE){
+    for (const m of DATA.mechanisms){
+      if (out.length >= n) break;
+      if (!out.some(x => x.id === m.id)) out.push(m);
+    }
+  }
+  return out;
+}
+
+
+// 「认」的第二层：和 342 条困惑样本比字面重合度，按稀有度加权。
+// 两字片段看语序，单字看同义（"刷题/做题"能对上），取两者较高分。
+// 不调用任何接口，全在本地算；算不准就交回上层说「没找到」。
+function units(str, n){
+  const t = norm(str), out = [];
+  for (let i = 0; i <= t.length - n; i++) out.push(t.slice(i, i + n));
+  return out;
+}
+function buildIndex(n){
+  const idx = (CONF.items || []).map(it => ({m: it.m, g: new Set(units(it.q, n))}));
+  const df = {};
+  idx.forEach(o => o.g.forEach(g => { df[g] = (df[g] || 0) + 1; }));
+  const N = Math.max(idx.length, 1);
+  return {idx, df, N};
+}
+const IDX2 = buildIndex(2), IDX1 = buildIndex(1);
+const idfOf = (dfg, N) => g => Math.log((N + 1) / ((dfg[g] || 0) + 0.5));
+
+function coverage(text, n, IDX){
+  const u = [...new Set(units(text, n))];
+  if (u.length < 2) return {};
+  const idf = idfOf(IDX.df, IDX.N);
+  const total = u.reduce((s, g) => s + idf(g), 0) || 1;
+  const best = {};
+  for (const o of IDX.idx){
+    let hit = 0, cnt = 0;
+    for (const g of u){
+      if (o.g.has(g)){ hit += idf(g); cnt++; }
+    }
+    if (cnt < 2) continue;
+    const sc = hit / total;
+    if (!(o.m in best) || sc > best[o.m]) best[o.m] = sc;
+  }
+  return best;
+}
+
+function fuzzyScores(text){
+  const a = coverage(text, 2, IDX2), b = coverage(text, 1, IDX1);
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].map(m => {
+    const s2 = a[m] || 0, s1 = b[m] || 0;
+    return {m, s2, s1, s: Math.max(s2, s1)};
+  }).sort((x, y) => y.s - x.s);
+}
+// 够确定：两字片段 0.60 以上（语序对得上），或单字 0.65 以上（同义换词）
+const HIT_2 = 0.60, HIT_1 = 0.65;
+// 有点像：先问一句，不直接下结论
+const FUZZY_MAYBE = 0.40;
 
 function cardHTML(m, idx, text){
   const c = m.cards[idx];
@@ -255,13 +349,36 @@ function cardHTML(m, idx, text){
 }
 
 function notFoundHTML(text){
+  const near = nearMechanisms(text, 3);
   return `<article class="card notfound">
     <div class="lbl">你在问</div>
     <div class="mine">${esc(text)}</div>
     <div class="big">这条还没找到。</div>
-    <div class="hint">我不敢硬凑一句给你。现在能认得出的困惑是这些：</div>
-    <div class="chips">${DATA.mechanisms.map(m =>
-      m.applies_to.slice(0,2).map(a => `<a data-q="${esc(a)}">${esc(a)}</a>`).join('')).join('')}</div>
+    <div class="hint">我不硬凑一句给你。但你可以指个方向，我按你指的走：</div>
+    <div class="chips pick">${near.map(m =>
+      `<a data-pick="${esc(m.id)}"><b>${esc(m.name)}</b><span>比如：${esc(m.applies_to[0])}</span></a>`).join('')}</div>
+    <div class="cardfoot">
+      <a class="quiet" data-act="miss">都不像，告诉它</a>
+      <span class="mech">不认识的，不硬凑</span>
+    </div>
+  </article>`;
+}
+
+function missHTML(text){
+  let n = 0;
+  try {
+    const key = 'xinzhi_miss';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    if (arr.indexOf(text) === -1) arr.push(text);
+    localStorage.setItem(key, JSON.stringify(arr));
+    n = arr.length;
+  } catch (e) {}
+  return `<article class="card notfound">
+    <div class="lbl">你在问</div>
+    <div class="mine">${esc(text)}</div>
+    <div class="big">记下了。</div>
+    <div class="hint">这句话库里没有，我没有替你造一句。它只存在你这台设备上（第 ${n} 条），不上传、不联网。<br>下次补库时，会优先补这种没人接得住的话。</div>
+    <div class="cardfoot"><a class="quiet" data-act="back">回到能认的那些</a><span class="mech">空位不填空话</span></div>
   </article>`;
 }
 
@@ -304,10 +421,11 @@ function go(text){
   state.text = text.trim(); state.idx = 0;
   $('#q').value = state.text;
   if (SAFETY.test(state.text)) return show(helpHTML(state.text));
-  const m = recognize(state.text);
-  if (!m){ state.mech = null; return show(notFoundHTML(state.text)); }
-  state.mech = m;
-  show(cardHTML(m, 0, state.text));
+  const a = analyze(state.text);
+  if (!a.m){ state.mech = null; return show(notFoundHTML(state.text)); }
+  state.mech = a.m;
+  if (a.how === 'guess') return show(guessHTML(a.m, state.text));
+  show(cardHTML(a.m, 0, state.text));
 }
 
 $('#f').onsubmit = e => { e.preventDefault(); if ($('#q').value.trim()) go($('#q').value); };
@@ -316,14 +434,29 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a');
   if (!a) return;
   if (a.dataset.q){ e.preventDefault(); go(a.dataset.q); return; }
+  if (a.dataset.pick){
+    e.preventDefault();
+    const m = DATA.mechanisms.find(x => x.id === a.dataset.pick);
+    if (m){ state.mech = m; state.idx = 0; show(cardHTML(m, 0, state.text)); }
+    return;
+  }
   if (!a.dataset.act) return;
   e.preventDefault();
   const act = a.dataset.act;
   if (act === 'others') return show(othersHTML(state.text));
+  if (act === 'miss') return show(missHTML(state.text));
+  if (act === 'accept'){ state.idx = 0; return show(cardHTML(state.mech, 0, state.text)); }
+  if (act === 'back') return show(notFoundHTML(state.text));
   if (act === 'next') state.idx = (state.idx + 1) % Math.max(3, state.mech.cards.length);
   if (act === 'prev') state.idx = Math.max(0, state.idx - 1);
   show(cardHTML(state.mech, state.idx, state.text));
 });
+
+{
+  const n = DATA.mechanisms.length;
+  const k = DATA.mechanisms.reduce((s, m) => s + m.cards.length, 0);
+  $('#footstat').textContent = `${n} 个机制 · ${k} 条引文 · 演示版`;
+}
 
 $('#exLinks').innerHTML = DATA.mechanisms.map(m =>
   `<a data-q="${esc(m.applies_to[0])}">${esc(m.applies_to[0])}</a>`).join('');

@@ -11,6 +11,7 @@ import base64, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(HERE, 'template.html')
 DATA = os.path.join(HERE, 'mechanisms.json')
+CONF = os.path.join(HERE, 'confusions.json')
 OUT = os.path.join(HERE, 'index.html')
 
 def js(obj):
@@ -29,6 +30,9 @@ def main():
     data = json.load(open(DATA, encoding='utf-8'))
     html = open(TPL, encoding='utf-8').read()
     html = html.replace('__DATA__', js(data))
+    # 困惑样本：只用于本地相似度匹配
+    conf = json.load(open(CONF, encoding='utf-8')) if os.path.exists(CONF) else {'items': []}
+    html = html.replace('__CONF__', js(conf))
     # 内嵌看山（wave: 首屏 / idle: 备用），保持单文件可携
     missing = []
     for name in ('wave', 'idle'):

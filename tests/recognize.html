@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>识别测评</title>
+<style>
+ body{font:14px/1.7 -apple-system,"Noto Sans CJK SC",sans-serif;margin:32px;color:#222}
+ h1{font-size:18px;font-weight:600;margin:0 0 6px}
+ p{color:#666;max-width:760px}
+ ul{padding:0}
+ li{list-style:none;margin:5px 0;font-size:13px;font-family:ui-monospace,monospace}
+ .ok{color:#0a7d33}.bad{color:#b42318}
+ .how{color:#8a8a8a}
+ iframe{position:absolute;left:-9999px;width:900px;height:700px}
+</style></head>
+<body>
+<h1>识别测评</h1>
+<p>用真实页面里的 <code>analyze()</code> 跑 20 条说法。三条判定线：<b>认作</b>（直接出卡）、<b>先问一句</b>（猜的，要用户确认）、<b>没找到</b>（不硬凑，给方向让用户挑）。<br>
+标 <code>null</code> 的 8 条是库里确实没有，返回「没找到」才算对。<br>
+用法：在本目录上一级运行 <code>python3 -m http.server</code>，浏览器打开 <code>/tests/recognize.html</code>。</p>
+<ul id="out"><li>加载中…</li></ul>
+<iframe id="f" src="../index.html"></iframe>
+<script>
+const CASES = [
+  ['我每天学到一点，成绩还是不动','posture'],
+  ['为什么学霸看起来那么轻松','hidden_steps'],
+  ['我是不是太矫情了','baseline'],
+  ['我明明很努力了，为什么排名还掉了','posture'],
+  ['为什么我背了知识点还是不会做综合题','hidden_steps'],
+  ['我说了他也不听，越说越僵','posture'],
+  ['凭什么这个机会给他不给我','unrecorded'],
+  ['我妈觉得我花这个钱不值得','baseline'],
+  ['我同时报了三个社团，一个都没去','one_pot'],
+  ['小组作业他一个人领了奖','attribution'],
+  ['我做什么都三分钟热度','one_pot'],
+  ['为什么他看起来从不复习','hidden_steps'],
+  ['我对选科很迷茫',null],
+  ['不知道学习有什么用',null],
+  ['我和爸妈关系不好',null],
+  ['我想退学',null],
+  ['怎样才能长高',null],
+  ['为什么怎么吃都不长肉',null],
+  ['我想知道自己适合什么',null],
+  ['我该不该住校',null]
+];
+const NAME = {rule:'认作（规则命中）', fuzzy:'认作（相似度）', guess:'先问一句', none:'没找到'};
+document.getElementById('f').onload = function(){
+  const w = this.contentWindow, out = [];
+  for (const [q, exp] of CASES){
+    const a = w.analyze(q), id = a.m ? a.m.id : null;
+    out.push({q, exp, got: id, how: a.how, ok: exp === id});
+  }
+  const pass = out.filter(o => o.ok).length;
+  const stat = k => out.filter(o => o.how === k).length;
+  document.getElementById('out').innerHTML =
+    '<li><b>符合预期 ' + pass + ' / ' + out.length + '</b>　· 认作 ' + (stat('rule') + stat('fuzzy')) +
+    ' · 先问一句 ' + stat('guess') + ' · 没找到 ' + stat('none') + '</li>' +
+    out.map(o => '<li class="' + (o.ok ? 'ok' : 'bad') + '">' + (o.ok ? '✓ ' : '✗ ') + o.q +
+      ' → ' + String(o.got) + ' <span class="how">[' + (NAME[o.how] || o.how) + ']</span>' +
+      (o.ok ? '' : '（期望 ' + String(o.exp) + '）') + '</li>').join('');
+};
+</script></body></html>
