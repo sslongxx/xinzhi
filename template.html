@@ -121,6 +121,22 @@
   .quiet:hover{color:var(--blue)}
 
   .slot{border:1px dashed #DCD4C4;background:#FFFDF9}
+
+  /* 连看：同一个机制的几张卡，一次读完 */
+  .chain .ctitle{font-family:var(--serif);font-size:23px;line-height:1.55;color:var(--ink);margin:4px 0 8px}
+  .chain .csub{font-size:12.5px;line-height:1.9;color:var(--muted);margin-bottom:6px}
+  .chain ol{list-style:none;padding:0;margin:14px 0 0}
+  .chain li{padding:22px 0 6px;border-top:1px solid var(--line-soft)}
+  .chain li:first-child{border-top:0;padding-top:6px}
+  .chain .chead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .chain .cnum{font-family:var(--serif);font-size:15px;color:var(--muted)}
+  .chain .cdom{font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .chain blockquote{font-size:18px;line-height:1.85;padding-left:18px;font-weight:400}
+  .chain blockquote::before{top:8px;bottom:6px}
+  .chain .hit{font-size:15.5px;line-height:1.8;font-weight:600;margin:10px 0 8px}
+  .chain .src{font-size:13px}
+  .cnote{font-size:12px;color:#B3AB99;margin:8px 0 0;letter-spacing:.02em}
+  .chain .acts{gap:14px}
   .slot .big{font-family:var(--serif);font-size:21px;color:#8C8574;margin:6px 0 4px}
   .slot .small{font-size:14px;color:var(--muted);margin-bottom:18px}
 
@@ -166,6 +182,10 @@
     .foot{padding:0 20px 24px}
     .slot{padding:24px 20px}
     .chips a{font-size:13px;padding:6px 12px}
+    .chain .ctitle{font-size:19px}
+    .chain blockquote{font-size:16.5px;line-height:1.8;padding-left:14px}
+    .chain .hit{font-size:14.5px}
+    .chain li{padding:18px 0 4px}
   }
 </style>
 </head>
@@ -249,7 +269,7 @@ function guessHTML(m, text){
     <div class="hint">这一条我没把握，所以不直接给你扣帽子。你说对，我就往这个方向找。</div>
     <div class="cardfoot">
       <a class="ghost" data-act="accept">对，就是这个</a>
-      <a class="quiet" data-act="others">不对，换一个</a>
+      <div class="acts">${m.cards.length > 1 ? `<a class="quiet" data-act="chain">先连看 ${m.cards.length} 句</a>` : ''}<a class="quiet" data-act="others">不对，换一个</a></div>
     </div>
   </article>`;
 }
@@ -318,6 +338,29 @@ const HIT_2 = 0.60, HIT_1 = 0.65;
 // 有点像：先问一句，不直接下结论
 const FUZZY_MAYBE = 0.40;
 
+function chainHTML(m, text){
+  const NUM = '一二三四五六七八';
+  const doms = m.cards.map(c => c.domain).filter((v, i, a) => a.indexOf(v) === i);
+  const items = m.cards.map((c, i) => `
+    <li>
+      <div class="chead"><span class="cnum">${NUM[i] || (i + 1)}</span><span class="cdom">${esc(c.domain)}</span></div>
+      <blockquote>${esc(typo(c.quote))}</blockquote>
+      ${c.content_warning ? `<div class="cnote">${esc(c.content_warning)}</div>` : ''}
+      <div class="hit">${esc(typo(c.bridge))}</div>
+      <a class="src" href="${esc(c.url)}" target="_blank" rel="noopener">看原文 ↗</a>
+    </li>`).join('');
+  return `<article class="card chain">
+    <div class="lbl">连看</div>
+    <div class="ctitle">「${esc(m.name)}」，别处说过 ${m.cards.length} 次。</div>
+    <div class="csub">你在问：${esc(text)}　·　${doms.length} 个领域：${doms.map(d => esc(d)).join(' / ')}</div>
+    <ol>${items}</ol>
+    <div class="cardfoot">
+      <a class="ghost" data-act="backcard">回到一张一张看</a>
+      <div class="acts"><span class="mech">${m.cards.length} 句话，同一个机制</span><a class="quiet" data-act="others">不是这个？</a></div>
+    </div>
+  </article>`;
+}
+
 function cardHTML(m, idx, text){
   const c = m.cards[idx];
   if (!c){
@@ -332,6 +375,7 @@ function cardHTML(m, idx, text){
     <div class="lbl">有人问</div>
     <div class="qtitle">${esc(c.title)}</div>
     <blockquote>${esc(typo(c.quote))}</blockquote>
+    ${c.content_warning ? `<div class="cnote">${esc(c.content_warning)}</div>` : ''}
     <div class="sep"></div>
     <div class="lbl">你在问</div>
     <div class="mine">${esc(text)}</div>
@@ -342,6 +386,7 @@ function cardHTML(m, idx, text){
       <div class="acts">
         <span class="mech">认作「${esc(m.name)}」</span>
         <a class="ghost" data-act="next">换一句别处的话</a>
+        ${m.cards.length > 1 ? `<a class="ghost" data-act="chain">连看 ${m.cards.length} 句</a>` : ''}
         <a class="quiet" data-act="others">不是这个？</a>
       </div>
     </div>
@@ -446,6 +491,8 @@ document.addEventListener('click', e => {
   if (act === 'others') return show(othersHTML(state.text));
   if (act === 'miss') return show(missHTML(state.text));
   if (act === 'accept'){ state.idx = 0; return show(cardHTML(state.mech, 0, state.text)); }
+  if (act === 'chain') return show(chainHTML(state.mech, state.text));
+  if (act === 'backcard') return show(cardHTML(state.mech, state.idx || 0, state.text));
   if (act === 'back') return show(notFoundHTML(state.text));
   if (act === 'next') state.idx = (state.idx + 1) % Math.max(3, state.mech.cards.length);
   if (act === 'prev') state.idx = Math.max(0, state.idx - 1);
