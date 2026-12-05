@@ -106,7 +106,8 @@
     letter-spacing:.01em;margin-bottom:26px;
   }
 
-  .cardfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .cardfoot{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .tagline{flex:1 1 100%;letter-spacing:.02em}
   .src{font-size:14px;color:var(--blue);text-decoration:none}
   .src:hover{text-decoration:underline}
   .acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -177,7 +178,7 @@
     blockquote::before{top:6px;bottom:4px;width:2px}
     .hit{font-size:19px;line-height:1.6}
     .mine{font-size:16px}
-    .cardfoot{gap:14px}
+    .cardfoot{gap:10px 14px}
     .acts{gap:12px}
     .foot{padding:0 20px 24px}
     .slot{padding:24px 20px}
@@ -382,9 +383,9 @@ function cardHTML(m, idx, text){
     <div class="domain">这句话说的是${esc(c.domain)}。</div>
     <div class="hit">${esc(typo(c.bridge))}</div>
     <div class="cardfoot">
+      <span class="mech tagline">认作「${esc(m.name)}」</span>
       <a class="src" href="${esc(c.url)}" target="_blank" rel="noopener">看原文 ↗</a>
       <div class="acts">
-        <span class="mech">认作「${esc(m.name)}」</span>
         <a class="ghost" data-act="next">换一句别处的话</a>
         ${m.cards.length > 1 ? `<a class="ghost" data-act="chain">连看 ${m.cards.length} 句</a>` : ''}
         <a class="quiet" data-act="others">不是这个？</a>
