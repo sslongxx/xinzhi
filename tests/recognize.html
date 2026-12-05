@@ -12,8 +12,8 @@
 </style></head>
 <body>
 <h1>识别测评</h1>
-<p>用真实页面里的 <code>analyze()</code> 跑 20 条说法。三条判定线：<b>认作</b>（直接出卡）、<b>先问一句</b>（猜的，要用户确认）、<b>没找到</b>（不硬凑，给方向让用户挑）。<br>
-标 <code>null</code> 的 8 条是库里确实没有，返回「没找到」才算对。<br>
+<p>用真实页面里的 <code>analyze()</code> 跑 23 条说法。三条判定线：<b>认作</b>（直接出卡）、<b>先问一句</b>（猜的，要用户确认）、<b>没找到</b>（不硬凑，给方向让用户挑）。<br>
+标 <code>null</code> 的 6 条是库里确实没有，返回「没找到」才算对。<br>
 用法：在本目录上一级运行 <code>python3 -m http.server</code>，浏览器打开 <code>/tests/recognize.html</code>。</p>
 <ul id="out"><li>加载中…</li></ul>
 <iframe id="f" src="../index.html"></iframe>
@@ -31,14 +31,17 @@ const CASES = [
   ['小组作业他一个人领了奖','attribution'],
   ['我做什么都三分钟热度','one_pot'],
   ['为什么他看起来从不复习','hidden_steps'],
-  ['我对选科很迷茫',null],
+  ['我对选科很迷茫','one_shot'],
   ['不知道学习有什么用',null],
   ['我和爸妈关系不好',null],
   ['我想退学',null],
   ['怎样才能长高',null],
   ['为什么怎么吃都不长肉',null],
-  ['我想知道自己适合什么',null],
-  ['我该不该住校',null]
+  ['我想知道自己适合什么','one_shot'],
+  ['我该不该住校',null],
+  ['我好像什么都看透了','borrowed'],
+  ['我看了很多干货还是不会','borrowed'],
+  ['我太普通了','ordinary']
 ];
 const NAME = {rule:'认作（规则命中）', fuzzy:'认作（相似度）', guess:'先问一句', none:'没找到'};
 document.getElementById('f').onload = function(){
