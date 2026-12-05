@@ -251,6 +251,18 @@
           ],
           "bridge": "但你现在，正把每一分钟都排进表里，排到无法延续。",
           "content_warning": "仅读到摘要段，全文待核"
+        },
+        {
+          "domain": "生活",
+          "title": "为什么说「太用力的人走不远」？",
+          "url": "https://www.zhihu.com/answer/3358863884",
+          "quote": "人不可能一直保持一个冲刺状态，飘风不终日，暴雨不终朝，强弓不用的时候要下了弦。",
+          "anchors": [
+            "冲刺状态",
+            "强弓",
+            "下了弦"
+          ],
+          "bridge": "但你现在，正把一整个学期，过成一个不许停的冲刺状态。"
         }
       ],
       "phrasings": [
@@ -573,6 +585,17 @@
             "非常非常非常错误"
           ],
           "bridge": "但你现在，正拿那套主流的尺子，量自己值几分。"
+        },
+        {
+          "domain": "地理",
+          "title": "苦难的价值到底是什么？",
+          "url": "https://www.zhihu.com/answer/2103044638743458209",
+          "quote": "东北人眼里的冷，是会杀人的。……而岭南人眼里的冷，就是单纯的「不舒服」。",
+          "anchors": [
+            "会杀人",
+            "不舒服"
+          ],
+          "bridge": "但你现在，正被一句「不至于」，量着一场会杀人的冷。"
         }
       ],
       "phrasings": [
@@ -615,7 +638,7 @@
     "mechanisms_total": 7,
     "complete": 6,
     "needs_one_more": 1,
-    "cards_total": 21,
+    "cards_total": 23,
     "domains_covered": [
       "历史",
       "社会学",
@@ -624,14 +647,16 @@
       "健康",
       "影视",
       "社会",
+      "生活",
       "认知",
       "沟通",
       "教育",
       "心理",
-      "家庭"
+      "家庭",
+      "地理"
     ],
-    "sources_used": 13,
-    "sources_total_in_favorites": 22
+    "sources_used": 15,
+    "sources_total_in_favorites": 61
   },
   "note": "phrasings 只用于识别匹配，不在界面展示；applies_to 是展示用的典型困惑。"
 }
