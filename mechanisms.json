@@ -847,7 +847,7 @@
       "概率",
       "职业"
     ],
-    "sources_used": 22,
+    "sources_used": 21,
     "sources_total_in_favorites": 61
   },
   "note": "phrasings 只用于识别匹配，不在界面展示；applies_to 是展示用的典型困惑。"
